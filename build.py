@@ -41,3 +41,6 @@ from mickey_patch_v16 import patch as patch_v16
 p = out / 'index.html'
 p.write_text(patch_v16(p.read_text(encoding='utf-8')), encoding='utf-8')
 print('Mickey Adventure v1.6: dynamic shadow maps and procedural material textures')
+
+from mickey_v20 import build_v20
+build_v20(out)
