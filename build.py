@@ -19,3 +19,9 @@ from mickey_patch_v13 import patch as patch_v13
 p = out / 'index.html'
 p.write_text(patch_v13(p.read_text(encoding='utf-8')), encoding='utf-8')
 print('Mickey Adventure v1.3 audio and art patch applied')
+
+from mickey_patch_v131 import patch as patch_v131, make_music
+p = out / 'index.html'
+p.write_text(patch_v131(p.read_text(encoding='utf-8')), encoding='utf-8')
+make_music(out / 'mickey-theme-v131.wav')
+print('Mickey Adventure v1.3.1 native media and iOS audio unlock applied')
