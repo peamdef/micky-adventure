@@ -44,3 +44,6 @@ print('Mickey Adventure v1.6: dynamic shadow maps and procedural material textur
 
 from mickey_v20 import build_v20
 build_v20(out)
+
+from mickey_v21 import build_v21
+build_v21(out)
