@@ -9,3 +9,8 @@ out.mkdir(exist_ok=True)
 with zipfile.ZipFile(io.BytesIO(data)) as z:
     (out / 'index.html').write_bytes(z.read('index.html'))
 print('Mickey Adventure ready:', (out / 'index.html').stat().st_size, 'bytes')
+
+from mickey_patch_v12 import patch
+p = out / 'index.html'
+p.write_text(patch(p.read_text(encoding='utf-8')), encoding='utf-8')
+print('Mickey Adventure v1.2 combat and mobile input patch applied')

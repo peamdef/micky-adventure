@@ -1,0 +1,59 @@
+from pathlib import Path
+
+def patch(html):
+    def replace(old,new):
+        nonlocal html
+        if html.count(old)!=1: raise ValueError(f'Expected exactly one match: {old[:100]} ({html.count(old)})')
+        html=html.replace(old,new,1)
+    replace('</style></head>', '''
+#hud{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(14px,env(safe-area-inset-bottom));padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}#game,.joystick,.actions button{touch-action:none;-webkit-touch-callout:none}#health{background:#f08b84}#punch{background:#ac5e37e8;border-color:#ffd19a99;color:#fff0d1;font-weight:800}#punch:active{background:#e19450}#punch.cooling{opacity:.72}.combatstat{min-width:52px}.combatstat small{white-space:nowrap}.combatcount{font-size:15px;color:#ffd8ad}.actions #interact{grid-column:auto!important}.actions{display:none} @media(pointer:coarse),(max-width:760px){.actions{display:grid;grid-template-columns:repeat(2,minmax(52px,1fr));gap:8px}.actions button{height:52px}.tools{gap:9px}.tools button{min-width:34px;min-height:34px}.stats{gap:7px}.combatstat{min-width:45px}.combatcount{font-size:12px}.zone{bottom:max(2px,env(safe-area-inset-bottom));pointer-events:none}} @media(max-height:460px){.actions button{height:47px}.joystick{width:100px;height:100px}.quest{max-width:205px}}
+</style></head>''')
+    replace('<i id="energy"></i></div></div></div>', '<i id="energy"></i></div></div><div class="stat combatstat" style="flex:1"><small>HP <span id="hpNumber">100</span></small><div class="meter"><i id="health"></i></div></div><div class="stat"><small>ชนะศัตรู</small><span class="count combatcount" id="kills">0</span></div></div>')
+    replace('<kbd>E</kbd> คุย/ใช้งาน · <kbd>Esc</kbd> พัก','<kbd>E</kbd> คุย · <kbd>F</kbd> ต่อย · <kbd>Esc</kbd> พัก')
+    replace('<button id="interact" style="grid-column:2"><strong>✦</strong>คุย</button>', '<button id="interact"><strong>✦</strong>คุย</button><button id="punch" aria-label="ต่อย"><strong>✊</strong>ต่อย</button>')
+    replace('<span class="pill">3D · THIRD PERSON · ADVENTURE</span>', '<span class="pill">3D · THIRD PERSON · ADVENTURE · v1.2</span>')
+    replace('let dx=Math.sin(camYaw)*forward+Math.cos(camYaw)*right,dz=Math.cos(camYaw)*forward-Math.sin(camYaw)*right;', 'let dx=Math.sin(camYaw)*forward-Math.cos(camYaw)*right,dz=Math.cos(camYaw)*forward+Math.sin(camYaw)*right;')
+    replace('const player={x:0,z:-19,y:0,vy:0,yaw:0,energy:100};','const player={x:0,z:-19,y:0,vy:0,yaw:0,energy:100,hp:100};')
+    replace("let keys={},jumpQueued=false,near='';", "let keys={},jumpQueued=false,near='';let attackTime=0,attackSide=1,attackHit=false,invuln=0,defeated=0,hitEffects=[];")
+    replace("won,rings:rings.map", "won,hp:player.hp,defeated,enemies:enemies.map(e=>e.hp<=0),rings:rings.map")
+    replace('player.y=ground(player.x,player.z);updateHUD()}','player.y=floorAt(player.x,player.z);player.hp=clamp(Number(s.hp??100),1,100);defeated=0;resetEnemies();enemies.forEach((e,i)=>{if(s.enemies?.[i]){e.hp=0;defeated++}});updateHUD();updateCombatHUD()}')
+    replace("runHeld=false;jumpQueued=false;$('knob')", "runHeld=false;jumpQueued=false;jId=null;drag=null;$('knob')")
+    replace('function begin(resume=false){if(resume&&getSave())','function begin(resume=false){attackTime=0;invuln=0;hitEffects=[];if(resume&&getSave())')
+    replace('yaw:0,energy:100});quest=0;', 'yaw:0,energy:100,hp:100});defeated=0;resetEnemies();updateCombatHUD();quest=0;')
+    replace("window.addEventListener('blur',()=>{if(mode==='play')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});", "window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInput();if(mode==='play')save()}});")
+    replace("'shift','e','escape'].includes(k)","'shift','e','f','escape'].includes(k)")
+    replace("if(k==='e')interact();if(k==='escape')", "if(k==='e')interact();if(k==='f')punch();if(k==='escape')")
+    replace("if(mode!=='play')return;drag={id:e.pointerId", "if(mode!=='play'||drag!==null)return;e.preventDefault();drag={id:e.pointerId")
+    replace("for(let ev of ['pointerup','pointercancel'])canvas", "for(let ev of ['pointerup','pointercancel','lostpointercapture'])canvas")
+    replace("e=>{jId=e.pointerId;$('joystick').setPointerCapture(jId);joystick(e)}", "e=>{if(mode!=='play'||jId!==null)return;e.preventDefault();jId=e.pointerId;$('joystick').setPointerCapture(jId);joystick(e)}")
+    replace("e=>{runHeld=true;$('run').setPointerCapture(e.pointerId)}", "e=>{if(mode!=='play')return;e.preventDefault();runHeld=true;$('run').setPointerCapture(e.pointerId)}")
+    replace("$('jump').onclick=()=>{if(mode==='play')jumpQueued=true};", "$('jump').addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='play')jumpQueued=true});$('punch').addEventListener('pointerdown',e=>{e.preventDefault();punch()});")
+    replace("$('pause').onclick=pause;", "let pausePress=null;$('pause').addEventListener('pointerdown',e=>{e.stopPropagation();pausePress={id:e.pointerId,x:e.clientX,y:e.clientY};});$('pause').addEventListener('pointercancel',()=>pausePress=null);$('pause').addEventListener('pointerup',e=>{let p=pausePress;pausePress=null;if(p&&p.id===e.pointerId&&Math.hypot(e.clientX-p.x,e.clientY-p.y)<12){e.preventDefault();e.stopPropagation();pause()}});$('pause').addEventListener('click',e=>{if(e.detail===0)pause()});")
+    replace('function update(dt){if(mode', '''
+// Slime enemies and real-time melee, without changing the original quest progression.
+const enemySpawns=[[-6,1],[6,12],[-17,5],[-30,24],[6,36],[32,10],[-9,68],[12,74]];
+const enemies=enemySpawns.map(([x,z],id)=>{let p=safePoint(x,z);return {id,sx:p.x,sz:p.z,x:p.x,z:p.z,hp:3,yaw:0,cd:0,flash:0,wind:0,phase:id*1.7}});
+const slimeBody=simple(bigSphere,'719c59'),slimeBelly=simple(sph,'c9dc86'),slimeEye=simple(sph,'242d32'),slimeWhite=simple(sph,'f3f5da'),slimeAngry=simple(sph,'dd865c'),slimeFoot=simple(sph,'547843'),hpBack=simple(cube,'263a32'),hpFill=simple(cube,'e1a264'),hitMesh=simple(torus(.65,.045,20,6),'ffdf87');
+function resetEnemies(){for(const e of enemies)Object.assign(e,{x:e.sx,z:e.sz,hp:3,yaw:0,cd:0,flash:0,wind:0});}
+function updateCombatHUD(){$('hpNumber').textContent=Math.ceil(player.hp);$('health').style.width=player.hp+'%';$('kills').textContent=defeated;$('punch').classList.toggle('cooling',attackTime>0)}
+function enemyActive(e){return e.hp>0&&(e.id<6?quest>=1:quest>=2)}
+function punch(){if(mode!=='play'||attackTime>0)return;attackTime=.42;attackHit=false;attackSide=-attackSide;let target=enemies.filter(e=>enemyActive(e)&&dist(e.x,e.z,player.x,player.z)<2.7).sort((a,b)=>dist(a.x,a.z,player.x,player.z)-dist(b.x,b.z,player.x,player.z))[0];if(target)player.yaw=Math.atan2(target.x-player.x,target.z-player.z);sound(145,.1,'triangle');updateCombatHUD()}
+function combat(dt){invuln=Math.max(0,invuln-dt);if(attackTime>0){let before=attackTime;attackTime=Math.max(0,attackTime-dt);if(!attackHit&&before>=.24&&attackTime<.24){attackHit=true;for(const e of enemies){if(!enemyActive(e))continue;let dx=e.x-player.x,dz=e.z-player.z,d=Math.hypot(dx,dz),f=dx*Math.sin(player.yaw)+dz*Math.cos(player.yaw);if(d<2.65&&(d<.9||f>d*.18)){e.hp--;e.flash=.24;e.wind=0;e.cd=.8;let l=d||1,nx=e.x+dx/l*.8,nz=e.z+dz/l*.8;if(canMove(nx,nz)){e.x=nx;e.z=nz}hitEffects.push({x:e.x,z:e.z,age:0});sound(300,.10,'triangle');if(e.hp<=0){defeated++;player.hp=Math.min(100,player.hp+12);toast('ชนะศัตรู! ฟื้นพลัง +12');save()}}}}}
+for(const e of enemies){if(!enemyActive(e))continue;e.flash=Math.max(0,e.flash-dt);e.cd=Math.max(0,e.cd-dt);let dx=player.x-e.x,dz=player.z-e.z,d=Math.hypot(dx,dz);let engaged=d<9;let tx=engaged?player.x:e.sx,tz=engaged?player.z:e.sz;let vx=tx-e.x,vz=tz-e.z,l=Math.hypot(vx,vz);if(l>.15)e.yaw=angleLerp(e.yaw,Math.atan2(vx,vz),Math.min(1,dt*8));if(e.wind>0){e.wind-=dt;if(e.wind<=0){e.cd=1.25;if(d<1.95&&Math.abs(player.y-floorAt(player.x,player.z))<.8&&invuln<=0){player.hp=Math.max(0,player.hp-10);invuln=.85;sound(85,.13,'triangle');toast('มิกกี้โดนโจมตี! −10 HP');if(player.hp<=0){Object.assign(player,{x:0,z:-19,y:0,vy:0,yaw:0,hp:100,energy:100});camYaw=0;invuln=2;attackTime=0;for(const m of enemies){m.x=m.sx;m.z=m.sz;m.wind=0;m.cd=0;}clearInput();toast('ปุยปุยพามิกกี้กลับหมู่บ้านแล้ว');save();break}}}}else if(engaged&&d<1.55&&e.cd<=0&&e.flash<=0){e.wind=.48;e.cd=.6;}else if(l>(engaged?1.28:.2)&&e.flash<=0){let speed=engaged?2.35:1.35,scale=Math.min(l,dt*speed)/(l||1),nx=e.x+vx*scale,nz=e.z+vz*scale;if(canMove(nx,e.z))e.x=nx;if(canMove(e.x,nz))e.z=nz;}}
+for(const h of hitEffects)h.age+=dt;hitEffects=hitEffects.filter(h=>h.age<.35);updateCombatHUD();}
+function drawEnemies(){for(const e of enemies){if(!enemyActive(e)||dist(e.x,e.z,player.x,player.z)>47)continue;let y=floorAt(e.x,e.z),d=dist(e.x,e.z,player.x,player.z),bob=.07*Math.sin(t*(d<9?9:3)+e.phase),squash=e.wind>0?.79:1+bob*.6,base=mul(T(e.x,y+bob,e.z),RY(e.yaw)),g=e.flash>0?.75:0;const part=(m,x,y,z,sx,sy,sz)=>draw(m,mul(base,mul(T(x,y,z),S(sx,sy,sz))),g);part(e.wind>0?slimeAngry:slimeBody,0,.62,0,.72,.63*squash,.62);part(slimeBelly,0,.48,.43,.46,.32,.24);for(let side of [-1,1]){part(slimeFoot,side*.39,.17,.12,.30,.17,.34);part(slimeWhite,side*.24,.83,.51,.16,.17,.11);part(slimeEye,side*.24,.82,.60,.074,.105,.065)}if(d<13){let hbase=mul(T(e.x,y+1.62,e.z),RY(camYaw));draw(hpBack,mul(hbase,S(1.02,.11,.035)));let fill=e.hp/3;draw(hpFill,mul(hbase,mul(T((1-fill)*.45,0,-.025),S(.9*fill,.065,.035))),.4)}}for(const h of hitEffects)draw(hitMesh,mul(T(h.x,floorAt(h.x,h.z)+.75,h.z),mul(RX(PI/2),S(.6+h.age*2))),.9)}
+function update(dt){if(mode''')
+    replace('player.yaw=angleLerp(player.yaw,Math.atan2(dx,dz),Math.min(1,dt*12));', 'if(attackTime<=0)player.yaw=angleLerp(player.yaw,Math.atan2(dx,dz),Math.min(1,dt*15));if(attackTime>0)speed*=.55;')
+    replace('phase+=dt*(sprint?15:9);','phase+=dt*(sprint?13:8.8);')
+    replace("if(saving>4){saving=0;save()}}", "combat(dt);if(saving>4){saving=0;save()}}")
+    old=next(line for line in html.splitlines() if line.startswith('function dogDraw(') or line.startswith(' function dogDraw('))
+    replace(old, ''' function dogDraw(base,walk,anim){let hit=attackTime>0?Math.sin(PI*clamp((.42-attackTime)/.42,0,1)):0;for(let k of Object.keys(dog)){let m=base;if(k==='legL'||k==='legR'){let side=k==='legL'?-1:1,a=phase+(side<0?0:PI),swing=Math.sin(a)*walk,lift=Math.max(0,Math.cos(a))*walk*.12;let x=side*.36;m=mul(base,mul(T(0,lift,0),mul(T(x,.72,.02),mul(RX(swing*.59),T(-x,-.72,-.02)))))}if(k==='armL'||k==='armR'){let side=k==='armL'?-1:1,x=side*.45;let swing=-anim*side*.52,active=side===attackSide?hit:0;m=mul(base,mul(T(0,active*.07,active*.52),mul(T(x,1.49,.03),mul(RX(swing*(1-hit)-active*1.1),mul(RZ(-side*active*.20),T(-x,-1.49,-.03))))))}if(k==='head')m=mul(base,mul(T(0,1.68,0),mul(RZ(Math.sin(t*1.7)*.019+anim*.048),T(0,-1.68,0))));if(k==='tail')m=mul(base,mul(T(0,.55,-.3),mul(RY(Math.sin(t*5)*(.2+walk*.25)),T(0,-.55,.3))));draw(dog[k],m,invuln>0&&Math.sin(t*35)>0?.12:0)}}''')
+    replace('let bob=Math.abs(Math.sin(phase))*step*.13;', 'let bob=Math.abs(Math.cos(phase))*step*.075;')
+    replace('dogDraw(base,step,Math.sin(phase)*step);','dogDraw(base,step,Math.sin(phase)*step);drawEnemies();')
+    replace("let [gx,gz]=quest===0?", "mc.fillStyle='#ff987f';for(const e of enemies){if(enemyActive(e)){mc.beginPath();mc.arc(mx(e.x),mz(e.z),2,0,TAU);mc.fill()}}let [gx,gz]=quest===0?")
+    replace('near,webgl:!!gl,webglVersion:', 'near,hp:player.hp,defeated,attackTime,phase,step,yaw:player.yaw,camYaw,enemies:enemies.map(e=>({x:e.x,z:e.z,hp:e.hp,active:enemyActive(e)})),webgl:!!gl,webglVersion:')
+    return html
+
+if __name__=='__main__':
+    import sys
+    p=Path(sys.argv[1]);p.write_text(patch(p.read_text()),encoding='utf-8')
