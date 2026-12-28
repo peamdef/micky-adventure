@@ -1,0 +1,11 @@
+import base64, hashlib, io, zipfile
+from pathlib import Path
+parts = sorted(Path('game_parts').glob('*.b64'))
+assert len(parts) == 11
+data = base64.b64decode(''.join(p.read_text() for p in parts), validate=True)
+assert hashlib.sha256(data).hexdigest() == '0cf64322be397fca37e2f873555d61f007bfc3fb38f5b3779a706355aceb6912'
+out = Path('public')
+out.mkdir(exist_ok=True)
+with zipfile.ZipFile(io.BytesIO(data)) as z:
+    (out / 'index.html').write_bytes(z.read('index.html'))
+print('Mickey Adventure ready:', (out / 'index.html').stat().st_size, 'bytes')
