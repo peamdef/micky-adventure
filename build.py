@@ -14,3 +14,8 @@ from mickey_patch_v12 import patch
 p = out / 'index.html'
 p.write_text(patch(p.read_text(encoding='utf-8')), encoding='utf-8')
 print('Mickey Adventure v1.2 combat and mobile input patch applied')
+
+from mickey_patch_v13 import patch as patch_v13
+p = out / 'index.html'
+p.write_text(patch_v13(p.read_text(encoding='utf-8')), encoding='utf-8')
+print('Mickey Adventure v1.3 audio and art patch applied')
