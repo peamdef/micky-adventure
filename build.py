@@ -36,3 +36,8 @@ from mickey_patch_v15 import patch as patch_v15
 p = out / 'index.html'
 p.write_text(patch_v15(p.read_text(encoding='utf-8')), encoding='utf-8')
 print('Mickey Adventure v1.5: hood removed and painterly forest graphics')
+
+from mickey_patch_v16 import patch as patch_v16
+p = out / 'index.html'
+p.write_text(patch_v16(p.read_text(encoding='utf-8')), encoding='utf-8')
+print('Mickey Adventure v1.6: dynamic shadow maps and procedural material textures')
