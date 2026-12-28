@@ -50,3 +50,6 @@ build_v21(out)
 
 from mickey_v23 import build_v23
 build_v23(out)
+
+from mickey_v24 import build_v24
+build_v24(out)
