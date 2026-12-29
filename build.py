@@ -74,3 +74,6 @@ build_v27(out)
 
 from mickey_v29 import build_v29
 build_v29(out)
+
+from mickey_pui_v282 import build_v282
+build_v282(out)
