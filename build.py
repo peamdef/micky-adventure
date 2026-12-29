@@ -116,3 +116,6 @@ build_v2101(out)
 
 from mickey_v211 import build_v211
 build_v211(out)
+
+from mickey_v212 import build_v212
+build_v212(out)
