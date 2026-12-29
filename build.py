@@ -89,3 +89,6 @@ build_v290(out)
 
 from mickey_v291 import build_v291
 build_v291(out)
+
+from mickey_v292 import build_v292
+build_v292(out)
