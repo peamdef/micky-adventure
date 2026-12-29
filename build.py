@@ -68,3 +68,6 @@ build_v26(out)
 
 from mickey_v261 import build_v261
 build_v261(out)
+
+from mickey_v27 import build_v27
+build_v27(out)
