@@ -1,0 +1,44 @@
+{
+  "id": "/",
+  "name": "JAPAN ’27 — NEON ATLAS",
+  "short_name": "Neon Atlas",
+  "description": "Japan Winter Expedition 2027 · Offline Travel Companion",
+  "lang": "th",
+  "start_url": "/?app=1",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#060a13",
+  "theme_color": "#060a13",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mission Control",
+      "url": "/live.html"
+    },
+    {
+      "name": "Daily Maps",
+      "url": "/maps.html"
+    },
+    {
+      "name": "Crew Wallet",
+      "url": "/expenses.html"
+    },
+    {
+      "name": "Quest Log",
+      "url": "/quests.html"
+    }
+  ]
+}
