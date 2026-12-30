@@ -68,7 +68,7 @@ lastKey=key;$('days').innerHTML=plan.map((p,i)=>'<button type="button" data-day=
 $('branch').hidden=d!==5;$('branch').innerHTML=d===5?Object.entries(bNames).map(([k,n])=>'<button data-branch="'+k+'" class="'+(branch===k?'active':'')+'">'+e(n)+'</button>').join(''):'';$('branch').querySelectorAll('[data-branch]').forEach(b=>b.onclick=()=>{branch=b.dataset.branch;if(mode==='demo')demoBranch=branch;else{realBranch=branch;try{localStorage.setItem('jp27-live-branch',branch)}catch{}}lastKey='';render()});
 $('missionActions').innerHTML=cur?a(maps(cur),'ดูจุดปัจจุบัน ↗','ghost',true)+(cur[7]?a(foodLink(cur[7]),'Food Pick · '+cur[7]):''):a(mapDay(d),'แผนที่วันนี้');
 $('nextActions').innerHTML=nxt?a(navigate(nxt),'ไปจุดถัดไป ↗','primary',true)+(cur?.[3]&&nxt[3]&&cur[3]!==nxt[3]?a(route(cur[3],nxt[3],d),'รถไฟจากจุดตามแผน'):'')+(nxt[7]?a(foodLink(nxt[7]),'Food Pick · '+nxt[7]):''):'';
-$('quick').innerHTML=a(mapDay(d),'Daily Map')+a('/train.html','Train Navigator')+plan[d].zones.map(z=>a('/zones.html#zone-'+z,'Explore '+z)).join('')+a('/#food-pick','Food Pick');
+$('quick').innerHTML=a(mapDay(d),'Daily Map')+a(mapDay(d)+'&view=3d','◈ 3D City')+a('/train.html','Train Navigator')+plan[d].zones.map(z=>a('/zones.html#zone-'+z,'Explore '+z)).join('')+a('/#food-pick','Food Pick');
 renderTimeline(v);
 }updateGPS(v)
 }
