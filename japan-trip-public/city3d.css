@@ -1,0 +1,34 @@
+
+/* Neon Atlas — 3D city renderer */
+.map-view-switch{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.map-view-switch button{font-size:12px;padding:9px 14px;min-height:38px}
+.map-view-switch button[aria-pressed="true"]{background:linear-gradient(120deg,#bef7ff,#85bdfa);color:#0c1929;border-color:#e1faff;box-shadow:0 0 20px #7edfff30;font-weight:800}
+.map-view-switch .map3d-badge{margin-left:auto;font-size:10px;letter-spacing:.1em;color:#b7f5ff}
+#map3d{height:clamp(380px,67vh,720px);width:100%;border-radius:15px;overflow:hidden;position:relative;background:#142336}
+#map3d[hidden],#map[hidden],#cameraControls[hidden]{display:none!important}
+#map3d .maplibregl-canvas{outline:none}
+#map3d .maplibregl-ctrl-group{background:#122234;box-shadow:0 4px 18px #0005}
+#map3d .maplibregl-ctrl-group button{background:transparent;border:0;border-radius:0;padding:0}
+#map3d .maplibregl-ctrl-icon{filter:invert(1)}
+#map3d .maplibregl-ctrl-attrib{font-size:10px;color:#15253a}
+#map3d .maplibregl-ctrl-attrib a{color:#15253a}
+#map3d .maplibregl-popup-content,#map3d .maplibregl-popup-tip{background:#122438;color:#f1f8ff}
+#map3d .maplibregl-popup-content a{color:#b7f5ff}
+#map3d .maplibregl-popup-tip{background:transparent}
+#map3d .maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:#122438}
+#map3d .maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:#122438}
+#map3d .maplibregl-popup-close-button{color:#c7ebff;font-size:18px;padding:2px 5px}
+.city-marker{width:32px;height:32px;border:2px solid #e6fcff;border-radius:50%;background:#b7f5ff;color:#102135;display:grid;place-items:center;font-weight:900;font-size:12px;padding:0;box-shadow:0 0 0 3px #0c1b30a0,0 3px 13px #0008;cursor:pointer}
+.city-marker.meal{background:#ffdda7}.city-marker.train{background:#9dbbf9}.city-marker.option{background:#d9a6f8}
+.city-marker.is-selected{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 20px #9be8ff}
+.city-gps{width:18px;height:18px;background:#5ba8ff;border:3px solid white;border-radius:100%;box-shadow:0 0 0 7px #539fff55,0 0 15px #539fff}
+#cameraControls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#cameraControls button{font-size:11px;padding:8px 10px}
+#cameraControls label{display:flex;gap:7px;align-items:center;font-size:11px;color:#b9cde1;min-width:115px;flex:1}
+#cameraControls input{width:90px;max-width:100%;accent-color:#b7f5ff}
+#mapEngineStatus{font-size:11px;min-height:18px;color:#b9cde1;margin:4px 0}
+#mapEngineStatus.warn{color:#ffdda7}
+#mapGpsStatus{font-size:11px;color:#b9cde1;margin:4px 0}
+#mapGpsButton[aria-pressed="true"]{color:#9bffc8;border-color:#9bffc870}
+#mapGpsCenter:disabled{opacity:.45}
+@media(max-width:860px){#map3d{height:430px}}@media(max-width:520px){#map3d{height:385px}.map-view-switch .map3d-badge{display:none}}
