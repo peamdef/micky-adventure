@@ -19,20 +19,20 @@ function jst(now=new Date()){let p=Object.fromEntries(fmtJst.formatToParts(now).
 const start='2027-02-20',end='2027-02-26';
 function state(now){let j=jst(now);return {...j,phase:j.date<start?'before':j.date>end?'after':'trip',index:j.date<start?0:j.date>end?6:j.day-20}}
 function read(){try{return JSON.parse(localStorage.getItem('jp27-live-checkins-v1')||'{}')||{}}catch{return {}}}
-let real=read(),demo={},mode='live',simDay=4,simMinute=840,branch='a',position=null,watch=null,gpsOn=false,gpsPending=false,gpsGeneration=0,lastKey='',currentView=null;
-const bNames={a:'Odaiba',b:'Toyosu / teamLab',c:'Ginza'};
-try{let q=new URLSearchParams(location.search);let d=Number(q.get('day'));if(Number.isInteger(d)&&d>=1&&d<=7){simDay=d-1;mode='demo';simMinute=min(plan[simDay].stops[0][0])}let b=q.get('branch');if(bNames[b])branch=b}catch{}
+let real=read(),demo={},mode='live',simDay=4,simMinute=840,branch='a',realBranch='a',demoBranch='a',position=null,watch=null,gpsOn=false,gpsPending=false,gpsGeneration=0,lastKey='',currentView=null;
+const bNames={a:'Odaiba',b:'Toyosu / teamLab',c:'Ginza'};try{const b=localStorage.getItem('jp27-live-branch');if(bNames[b])realBranch=b}catch{}branch=realBranch;
+try{let q=new URLSearchParams(location.search);let d=Number(q.get('day'));if(Number.isInteger(d)&&d>=1&&d<=7){simDay=d-1;mode='demo';simMinute=min(plan[simDay].stops[0][0])}let b=q.get('branch');if(bNames[b])demoBranch=b;if(mode==='demo')branch=demoBranch}catch{}
 function stopsFor(d,b){let p=plan[d];let prefix=p.stops.map((s,i)=>({s,key:d+':main:'+i}));if(!p.branches)return prefix;return prefix.concat(p.branches[b].map((s,i)=>({s,key:d+':'+b+':'+i})),[{s:p.end,key:d+':end'}])}
 function view(now=new Date()){const st=state(now),d=mode==='demo'?simDay:st.index,t=mode==='demo'?simMinute:st.phase==='trip'?st.mins:st.phase==='before'?-1:1440,rows=stopsFor(d,branch);let active=-1;for(let i=0;i<rows.length;i++){if(min(rows[i].s[0])<=t)active=i;else break}return {st,d,t,rows,active,next:active+1<rows.length?active+1:-1,actual:mode==='live'&&st.phase==='trip',interactive:mode==='demo'||st.phase==='trip'}}
 const maps=(p)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[1]+' Japan');
 const navigate=p=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p[1]+' Japan')+'&travelmode=transit';
 const route=(a,b,d)=>'/train.html?from='+encodeURIComponent(a)+'&to='+encodeURIComponent(b)+'&day='+(20+d);
-const mapDay=d=>'/maps.html?day='+(d+1);
+const mapDay=d=>'/maps.html?day='+(d+1)+(d===5?'&branch='+branch:'');const foodLink=z=>'/?foodzone='+encodeURIComponent(z)+'#food-pick';
 const a=(url,label,cls='ghost',ext=false)=>'<a class="'+cls+'" href="'+e(url)+'"'+(ext?' target="_blank" rel="noopener"':'')+'>'+e(label)+'</a>';
 const status=key=>(mode==='demo'?demo:real)[key]||'';
 function mark(key,value){if(!currentView?.interactive)return;let dict=mode==='demo'?demo:real;if(dict[key]===value)delete dict[key];else dict[key]=value;if(mode==='live')try{localStorage.setItem('jp27-live-checkins-v1',JSON.stringify(real))}catch{}lastKey='';render()}
-function setDemo(d){mode='demo';simDay=d;simMinute=min(plan[d].stops[0][0]);lastKey='';render()}
-function showMode(m){mode=m;lastKey='';render()}
+function setDemo(d){mode='demo';branch=demoBranch;simDay=d;simMinute=min(plan[d].stops[0][0]);lastKey='';render()}
+function showMode(m){mode=m;branch=m==='demo'?demoBranch:realBranch;lastKey='';render()}
 $('simDay').innerHTML=plan.map((p,i)=>'<option value="'+i+'">Day '+(i+1)+' · '+(20+i)+' ก.พ.</option>').join('');
 $('liveMode').onclick=()=>showMode('live');$('demoMode').onclick=()=>showMode('demo');
 $('simDay').onchange=()=>{simDay=+ $('simDay').value;lastKey='';render()};$('simTime').onchange=()=>{if(/^\d{2}:\d{2}$/.test($('simTime').value)){simMinute=Math.max(0,Math.min(1439,min($('simTime').value)));lastKey='';render()}};
@@ -65,9 +65,9 @@ $('nextName').textContent=nxt?nxt[1]:'ไม่มีจุดถัดไปใ
 const key=[mode,d,branch,active,st.phase].join('|');
 if(lastKey!==key){
 lastKey=key;$('days').innerHTML=plan.map((p,i)=>'<button type="button" data-day="'+i+'" class="'+(i===d?'active':'')+'"><small>DAY '+(i+1)+'</small><b>'+(20+i)+'</b></button>').join('');$('days').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>setDemo(+b.dataset.day));
-$('branch').hidden=d!==5;$('branch').innerHTML=d===5?Object.entries(bNames).map(([k,n])=>'<button data-branch="'+k+'" class="'+(branch===k?'active':'')+'">'+e(n)+'</button>').join(''):'';$('branch').querySelectorAll('[data-branch]').forEach(b=>b.onclick=()=>{branch=b.dataset.branch;lastKey='';render()});
-$('missionActions').innerHTML=cur?a(maps(cur),'ดูจุดปัจจุบัน ↗','ghost',true)+(cur[7]?a('/#food-pick','Food Pick · '+cur[7]):''):a(mapDay(d),'แผนที่วันนี้');
-$('nextActions').innerHTML=nxt?a(navigate(nxt),'ไปจุดถัดไป ↗','primary',true)+(cur?.[3]&&nxt[3]&&cur[3]!==nxt[3]?a(route(cur[3],nxt[3],d),'รถไฟจากจุดตามแผน'):'')+(nxt[7]?a('/#food-pick','Food Pick · '+nxt[7]):''):'';
+$('branch').hidden=d!==5;$('branch').innerHTML=d===5?Object.entries(bNames).map(([k,n])=>'<button data-branch="'+k+'" class="'+(branch===k?'active':'')+'">'+e(n)+'</button>').join(''):'';$('branch').querySelectorAll('[data-branch]').forEach(b=>b.onclick=()=>{branch=b.dataset.branch;if(mode==='demo')demoBranch=branch;else{realBranch=branch;try{localStorage.setItem('jp27-live-branch',branch)}catch{}}lastKey='';render()});
+$('missionActions').innerHTML=cur?a(maps(cur),'ดูจุดปัจจุบัน ↗','ghost',true)+(cur[7]?a(foodLink(cur[7]),'Food Pick · '+cur[7]):''):a(mapDay(d),'แผนที่วันนี้');
+$('nextActions').innerHTML=nxt?a(navigate(nxt),'ไปจุดถัดไป ↗','primary',true)+(cur?.[3]&&nxt[3]&&cur[3]!==nxt[3]?a(route(cur[3],nxt[3],d),'รถไฟจากจุดตามแผน'):'')+(nxt[7]?a(foodLink(nxt[7]),'Food Pick · '+nxt[7]):''):'';
 $('quick').innerHTML=a(mapDay(d),'Daily Map')+a('/train.html','Train Navigator')+plan[d].zones.map(z=>a('/zones.html#zone-'+z,'Explore '+z)).join('')+a('/#food-pick','Food Pick');
 renderTimeline(v);
 }updateGPS(v)
