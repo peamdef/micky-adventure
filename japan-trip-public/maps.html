@@ -19,7 +19,7 @@ async function switch3d(){
  try{
  const instance=window.JPCity3D.make({container:'map3d',motion:motionAllowed,select:i=>{stopReplay();select(i)},popup,status:(s,w)=>{if(generation===cityGeneration)engineStatus(s,w)},failure:msg=>{if(generation===cityGeneration){stopReplay();switch2d(msg)}},camera:cameraChanged});
  city=instance;instance.points(points);instance.setGPS(gpsPos);await instance.init();if(generation!==cityGeneration||viewMode!=='3d'){instance.destroy();return}
- cityLoading=false;paintMode();instance.resize();instance.points(points);instance.setGPS(gpsPos);if(selected>=0)instance.focus(selected);else instance.fit(localPoints().length?localPoints():points);cameraChanged(Number($('pitch').value)||58);
+ cityLoading=false;paintMode();instance.resize();instance.points(points);instance.setGPS(gpsPos);if(selected>=0)instance.focus(selected);else{const featured=['Godzilla Head','Shibuya PARCO','Kawaguchiko Station','GALA Yuzawa Snow Resort','Akihabara Radio Kaikan','Kabukiza','Sunshine City'][day];let i=points.findIndex(p=>p.name.includes(featured));if(i<0)i=points.findIndex(p=>p.kind==='visit');if(i>=0)select(i);else instance.fit(localPoints().length?localPoints():points)}cameraChanged(Number($('pitch').value)||58);
  }catch(e){if(generation===cityGeneration){stopReplay();switch2d('เปิด 3D ไม่สำเร็จ · กลับมาใช้ 2D แล้ว ('+String(e.message||e)+')')}}
 }
 $('view2d').onclick=()=>{if(viewMode!=='2d'){stopReplay();switch2d()}};$('view3d').onclick=switch3d;
