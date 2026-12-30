@@ -126,3 +126,5 @@ body.jp-motion-off .feature,body.jp-motion-off .foodcard,body.jp-motion-off .car
 .result{position:relative}.jp-motion-off .wheelbox canvas,.jp-motion-off .flip{transition:none!important;animation:none!important}.jp-motion-off #home.hero>img,.jp-motion-off .photo img,.jp-motion-off .cover img,.jp-motion-off .jp-photo-frame img,.jp-motion-off .zonecard img{transition:none!important;transform:none!important}
 
 @media(max-width:640px){.jp-dock{grid-template-columns:repeat(6,minmax(0,1fr));gap:1px}.jp-dock a{font-size:9px}.jp-dock a svg{width:18px;height:18px}.jp-dock a[data-jp-nav='live']{color:#ffdda7}.jp-dock a[data-jp-nav='live'][aria-current='page']{background:#ffdda71b;color:#ffe7bb}}
+
+@media(max-width:640px){.jp-dock{grid-template-columns:repeat(7,minmax(0,1fr))}.jp-dock a[data-jp-nav='smart']{color:#ffdda7}.jp-dock a[data-jp-nav='smart'][aria-current='page']{background:#ffdda71b;color:#ffe7bb}.jp-dock a{font-size:9px}}
