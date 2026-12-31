@@ -1,6 +1,6 @@
 
 (function(){'use strict';
-const version='20261231-7',doc=document,win=window,$=id=>doc.getElementById(id),standalone=!!(navigator.standalone||win.matchMedia?.('(display-mode: standalone)').matches);
+const version='20261231-8',doc=document,win=window,$=id=>doc.getElementById(id),standalone=!!(navigator.standalone||win.matchMedia?.('(display-mode: standalone)').matches);
 const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let reg=null,promptEvent=null,askedReload=false,checking=false,lastReady=false,installWatched=new WeakSet();
 const set=(id,value)=>{const el=$(id);if(el)el.textContent=value},disable=(id,value)=>{const el=$(id);if(el)el.disabled=value};
