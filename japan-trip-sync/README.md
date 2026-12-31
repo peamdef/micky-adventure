@@ -1,0 +1,5 @@
+# Connected Travel
+
+Separate API for Japan ’27. Set DATABASE_URL to a dedicated durable PostgreSQL database and SETUP_KEY to a private random secret of at least 24 characters. Never put either in the static site or Git. The service fails closed when database is not ready. Do not use temporary or shared unrelated databases for the group ledger. Invite slots m2–m8 from the owner screen; single-use invitations expire in 7 days. Sessions last 90 days. Revoke an existing member before issuing a replacement code. Store owner session safely; administrator recovery is an operator task. Group documents use optimistic revision checks; local publish/import is explicit. No GPS, booking credentials, or browser storage is automatically uploaded.
+
+Run npm install && npm test, then npm start. Health endpoint /healthz; readiness /api/status. Only the Japan static site's origin is allowed for browser requests. API authentication is required for all private reads and mutations.
