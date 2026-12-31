@@ -4,3 +4,5 @@
 .jp-splash{position:fixed;z-index:2000;inset:0;display:grid;place-content:center;text-align:center;background:#060a13;pointer-events:none;color:#e9f7ff;animation:jp-splash-out .55s .55s ease both}.jp-splash img{width:108px;height:108px;margin:0 auto 12px;border-radius:24px;box-shadow:0 0 30px #84e9ff33}.jp-splash b{font:800 31px system-ui,sans-serif;letter-spacing:-.06em}.jp-splash small{display:block;color:#a6e6f4;font:10px system-ui,sans-serif;letter-spacing:.16em;margin-top:5px}@keyframes jp-splash-out{to{opacity:0;visibility:hidden}}
 @media(display-mode:standalone){body{min-height:100dvh}body>nav{padding-top:calc(13px + env(safe-area-inset-top,0px))!important}html{scroll-padding-top:calc(86px + env(safe-area-inset-top,0px))}}
 @media(prefers-reduced-motion:reduce){.jp-splash{display:none}}
+
+.jp-update-banner{padding:8px 12px;background:#142d43;color:#b7f5ff;font:12px system-ui,sans-serif;text-align:center;border-bottom:1px solid #94c8ec44}.jp-update-banner a{color:#b7f5ff;text-decoration:underline}.jp-update-banner[hidden]{display:none!important}
