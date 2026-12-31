@@ -10,7 +10,7 @@ const src=file=>{const n=encodeURIComponent(file.replace(/ /g,'_'));return hashe
 function select(name,zone,type,kind){
 const n=norm(name),key=String(zone||'').match(/^(\d{2})\s/)?.[1]||zmap[zone];
 const m=exact.find(x=>x[4]===(kind==='food'?'restaurant':'place')&&n.includes(x[0]));
-if(m)return {file:m[1],credit:m[2]+' · '+m[3],label:kind==='food'?'ภาพจริงจากร้าน / สาขาที่ระบุ':'ภาพสถานที่จริง',exact:true};
+if(m)return {file:m[1],credit:m[2]+' · '+m[3],label:'ภาพอ้างอิงจาก Commons · ตรวจสอบสถานที่จากต้นทาง',exact:true};
 if(kind==='food'){
 const t=norm(type+' '+name);const k=dishes.find(x=>new RegExp(x[0],'i').test(t));if(k)return {file:k[1],credit:k[2]+' · '+k[3],label:'ภาพตัวอย่างเมนู · '+k[4],exact:false};
 }
@@ -20,17 +20,17 @@ return null;
 function maps(name,zone){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' '+String(zone||'').replace(/^\d{2}\s/,'')+' Japan')}
 function card(name,zone,type,kind='place'){
 const p=select(name,zone,type,kind),q=maps(name,zone);
-const u=p?(p.hash?'https://upload.wikimedia.org/wikipedia/commons/'+p.hash+'/'+encodeURIComponent(p.file.replace(/ /g,'_')):src(p.file)):'';
-return '<figure class="jp-photo"><a class="jp-photo-frame" href="'+e(q)+'" target="_blank" rel="noopener" aria-label="ดูรูปจริงของ '+e(name)+'">'+(p?'<img loading="lazy" decoding="async" src="'+e(u)+'" alt="'+e(p.label)+'" onerror="this.hidden=true;this.parentElement.classList.add(\'photo-missing\')">':'')+'<span class="photo-placeholder">📷<small>เปิดภาพจริงใน Maps</small></span></a><figcaption><span>'+e(p?p.label:'ยังไม่มีภาพที่ยืนยันได้')+'</span>'+(p?' <a href="'+e(commons(p.file))+'" target="_blank" rel="noopener" title="'+e(p.credit)+'">'+e(p.credit)+'</a>':'')+'</figcaption><div class="jp-photo-actions"><a href="'+e(q)+'" target="_blank" rel="noopener">ดูรูปจริงของสถานที่ ↗</a><button type="button" class="jp-photo-lookup" data-name="'+e(name)+'" data-zone="'+e(zone)+'">ค้นภาพจาก Commons</button></div><div class="jp-photo-status" aria-live="polite"></div></figure>';
+const u=p?(p.hash?'https://upload.wikimedia.org/wikipedia/commons/thumb/'+p.hash+'/'+encodeURIComponent(p.file.replace(/ /g,'_'))+'/500px-'+encodeURIComponent(p.file.replace(/ /g,'_')):src(p.file)):'';
+return '<figure class="jp-photo"><a class="jp-photo-frame" href="'+e(q)+'" target="_blank" rel="noopener" aria-label="ดูรูปจริงของ '+e(name)+'">'+(p?'<img loading="lazy" decoding="async" src="'+e(u)+'" alt="'+e(p.label)+'" onerror="this.hidden=true;this.parentElement.classList.add(\'photo-missing\')">':'')+'<span class="photo-placeholder">📷<small>เปิดภาพจริงใน Maps</small></span></a><figcaption><span>'+e(p?p.label:'ยังไม่มีภาพที่ยืนยันได้')+'</span>'+(p?' <a href="'+e(commons(p.file))+'" target="_blank" rel="noopener" title="เปิดข้อมูลผู้ถ่ายและใบอนุญาตจากต้นทาง">แหล่งภาพ / เครดิต</a>':'')+'</figcaption><div class="jp-photo-actions"><a href="'+e(q)+'" target="_blank" rel="noopener">ดูรูปจริงของสถานที่ ↗</a><button type="button" class="jp-photo-lookup" data-name="'+e(name)+'" data-zone="'+e(zone)+'">ค้นภาพจาก Commons</button></div><div class="jp-photo-status" aria-live="polite"></div></figure>';
 }
 // Opt-in per-card exact-name search, never silently substitute an unrelated result.
 async function lookup(button){
 const f=button.closest('figure'),name=button.dataset.name,zone=button.dataset.zone,status=f.querySelector('.jp-photo-status'),n=norm(name);
 if(n.length<5){status.textContent='ชื่อสั้นเกินไป เปิดรูปจาก Maps แทน';return}
-button.disabled=true;status.textContent='กำลังค้นรูปที่ตรงชื่อ…';
+if(navigator.onLine===false){status.textContent='ต้องออนไลน์เพื่อค้นรูป';return}button.disabled=true;status.textContent='กำลังค้นรูปที่ตรงชื่อ…';
 try{
 const p=new URLSearchParams({action:'query',generator:'search',gsrnamespace:'6',gsrsearch:'intitle:"'+String(name).replace(/"/g,'')+'"',gsrlimit:'8',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'640',format:'json',origin:'*'});
-const res=await fetch('https://commons.wikimedia.org/w/api.php?'+p.toString());if(!res.ok)throw Error('HTTP '+res.status);
+const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);let res;try{res=await fetch('https://commons.wikimedia.org/w/api.php?'+p.toString(),{signal:controller.signal})}finally{clearTimeout(timer)}if(!res.ok)throw Error('HTTP '+res.status);
 const data=await res.json(),pages=Object.values(data.query?.pages||{}),matches=pages.filter(x=>norm(x.title.replace(/^File:/i,'')).includes(n)&&x.imageinfo?.[0]?.thumburl);
 if(!matches.length){status.textContent='ไม่พบไฟล์ตรงชื่อจาก Commons — เปิดรูปจริงใน Maps';return}
 const x=matches[0],ii=x.imageinfo[0],meta=ii.extmetadata||{},license=String(meta.LicenseShortName?.value||'');
